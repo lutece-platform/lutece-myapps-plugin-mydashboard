@@ -32,7 +32,7 @@ PRIMARY KEY (id_panel)
 
 DROP TABLE IF EXISTS mydashboard_dashboard_association;
 CREATE TABLE mydashboard_dashboard_association (
-id_dashboard_association  int NOT NULL,
+id_dashboard_association  int AUTO_INCREMENT NOT NULL,
 id_dashboard varchar(50) default '0' NOT NULL ,
 id_panel int default 0 NOT NULL ,
 position int default 0 NOT NULL ,

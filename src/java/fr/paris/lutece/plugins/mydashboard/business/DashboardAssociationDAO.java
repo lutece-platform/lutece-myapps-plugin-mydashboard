@@ -39,6 +39,7 @@ import fr.paris.lutece.util.sql.DAOUtil;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,37 +51,15 @@ import java.util.List;
 public class DashboardAssociationDAO implements IDashboardAssociationDAO
 {
     // Constants
-    private static final String SQL_QUERY_NEW_PK = "SELECT max( id_dashboard_association ) FROM mydashboard_dashboard_association";
     private static final String SQL_QUERY_SELECT_COUNT_ALL = "SELECT count(id_dashboard) FROM mydashboard_dashboard_association";
     private static final String SQL_QUERY_SELECTALL = "SELECT id_dashboard_association, id_dashboard, id_panel, position FROM mydashboard_dashboard_association";
     private static final String SQL_QUERY_SELECT = SQL_QUERY_SELECTALL + " WHERE id_dashboard_association = ?";
     private static final String SQL_QUERY_SELECT_BY_PANEL = SQL_QUERY_SELECTALL +
         " WHERE id_panel = ? ORDER BY position DESC ";
-    private static final String SQL_QUERY_INSERT = "INSERT INTO mydashboard_dashboard_association ( id_dashboard_association, id_dashboard, id_panel, position ) VALUES ( ?, ?, ?, ? ) ";
+    private static final String SQL_QUERY_INSERT = "INSERT INTO mydashboard_dashboard_association ( id_dashboard, id_panel, position ) VALUES ( ?, ?, ? ) ";
     private static final String SQL_QUERY_DELETE = "DELETE FROM mydashboard_dashboard_association WHERE id_dashboard_association = ? ";
     private static final String SQL_QUERY_UPDATE = "UPDATE mydashboard_dashboard_association SET id_dashboard_association = ?, id_dashboard = ?, id_panel = ?, position = ? WHERE id_dashboard_association = ?";
     private static final String SQL_QUERY_SELECTALL_ID = "SELECT id_dashboard_association FROM mydashboard_dashboard_association";
-
-    /**
-     * Generates a new primary key
-     * @param plugin The Plugin
-     * @return The new primary key
-     */
-    public int newPrimaryKey( Plugin plugin )
-    {
-        int nKey = 1;
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_NEW_PK, plugin ) )
-        {
-            daoUtil.executeQuery(  );
-    
-            if ( daoUtil.next(  ) )
-            {
-                nKey = daoUtil.getInt( 1 ) + 1;
-            }
-        }
-
-        return nKey;
-    }
 
     /**
      * {@inheritDoc }
@@ -88,18 +67,20 @@ public class DashboardAssociationDAO implements IDashboardAssociationDAO
     @Override
     public void insert( DashboardAssociation dashboardAssociation, Plugin plugin )
     {
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, plugin ) )
+        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, Statement.RETURN_GENERATED_KEYS, plugin ) )
         {
-            dashboardAssociation.setId( newPrimaryKey( plugin ) );
-    
             int nIndex = 1;
     
-            daoUtil.setInt( nIndex++, dashboardAssociation.getId(  ) );
             daoUtil.setString( nIndex++, dashboardAssociation.getIdDashboard(  ) );
             daoUtil.setInt( nIndex++, dashboardAssociation.getIdPanel(  ) );
             daoUtil.setInt( nIndex++, dashboardAssociation.getPosition(  ) );
     
             daoUtil.executeUpdate(  );
+
+            if ( daoUtil.nextGeneratedKey(  ) )
+            {
+                dashboardAssociation.setId( daoUtil.getGeneratedKeyInt( 1 ) );
+            }
         }
     }
 
