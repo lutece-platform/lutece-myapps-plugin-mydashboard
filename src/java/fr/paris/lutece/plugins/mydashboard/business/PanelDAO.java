@@ -39,6 +39,7 @@ import fr.paris.lutece.util.sql.DAOUtil;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,37 +51,15 @@ import java.util.List;
 public class PanelDAO implements IPanelDAO
 {
     // Constants
-    private static final String SQL_QUERY_NEW_PK = "SELECT max( id_panel ) FROM mydashboard_panel";
     private static final String SQL_QUERY_SELECTALL = "SELECT id_panel, code, title, description,is_default FROM mydashboard_panel";
     private static final String SQL_QUERY_ORDER_BY_TITLE = " ORDER BY title";
     private static final String SQL_QUERY_SELECT = SQL_QUERY_SELECTALL + " WHERE id_panel = ?";
     private static final String SQL_QUERY_SELECT_BY_CODE = SQL_QUERY_SELECTALL + " WHERE code = ?";
     private static final String SQL_QUERY_SELECT_DEFAULT_PANEL = SQL_QUERY_SELECTALL + " WHERE is_default = 1";
-    private static final String SQL_QUERY_INSERT = "INSERT INTO mydashboard_panel ( id_panel, code, title, description,is_default ) VALUES ( ?, ?, ?, ?, ? ) ";
+    private static final String SQL_QUERY_INSERT = "INSERT INTO mydashboard_panel ( code, title, description,is_default ) VALUES ( ?, ?, ?, ? ) ";
     private static final String SQL_QUERY_DELETE = "DELETE FROM mydashboard_panel WHERE id_panel = ? ";
     private static final String SQL_QUERY_UPDATE = "UPDATE mydashboard_panel SET id_panel = ?, code = ?, title = ?, description = ?, is_default = ? WHERE id_panel = ?";
     private static final String SQL_QUERY_SELECTALL_ID = "SELECT id_panel FROM mydashboard_panel";
-
-    /**
-     * Generates a new primary key
-     * @param plugin The Plugin
-     * @return The new primary key
-     */
-    public int newPrimaryKey( Plugin plugin )
-    {
-        int nKey = 1;
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_NEW_PK, plugin ) )
-        {
-            daoUtil.executeQuery(  );
-    
-            if ( daoUtil.next(  ) )
-            {
-                nKey = daoUtil.getInt( 1 ) + 1;
-            }
-        }
-
-        return nKey;
-    }
 
     /**
      * {@inheritDoc }
@@ -88,19 +67,21 @@ public class PanelDAO implements IPanelDAO
     @Override
     public void insert( Panel panel, Plugin plugin )
     {
-        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, plugin ) )
+        try( DAOUtil daoUtil = new DAOUtil( SQL_QUERY_INSERT, Statement.RETURN_GENERATED_KEYS, plugin ) )
         {
-            panel.setId( newPrimaryKey( plugin ) );
-    
             int nIndex = 1;
     
-            daoUtil.setInt( nIndex++, panel.getId(  ) );
             daoUtil.setString( nIndex++, panel.getCode(  ) );
             daoUtil.setString( nIndex++, panel.getTitle(  ) );
             daoUtil.setString( nIndex++, panel.getDescription(  ) );
             daoUtil.setBoolean( nIndex++, panel.isDefault(  ) );
     
             daoUtil.executeUpdate(  );
+
+            if ( daoUtil.nextGeneratedKey(  ) )
+            {
+                panel.setId( daoUtil.getGeneratedKeyInt( 1 ) );
+            }
         }
     }
 

@@ -16,7 +16,7 @@ CREATE TABLE mydashboard_configuration (
 
 DROP TABLE IF EXISTS mydashboard_panel;
 CREATE TABLE mydashboard_panel (
-id_panel int NOT NULL,
+id_panel int AUTO_INCREMENT NOT NULL,
 code varchar(50)  default '' NOT NULL,
 title varchar(255)  default '' NOT NULL,
 description long varchar NULL,
