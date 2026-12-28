@@ -41,7 +41,8 @@ import fr.paris.lutece.plugins.mydashboard.business.Panel;
 import fr.paris.lutece.plugins.mydashboard.business.PanelHome;
 import fr.paris.lutece.portal.service.prefs.IPortalUserPreferencesService;
 import fr.paris.lutece.portal.service.security.LuteceUser;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.web.LocalVariables;
 import fr.paris.lutece.util.ReferenceList;
 
@@ -64,6 +65,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @ApplicationScoped
 public class MyDashboardService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String SESSION_LIST_DASHBOARD = "mydashboard.sessionListMyDashboard";
     private static final String SESSION_LIST_DASHBOARD_CONFIG = "mydashboard.sessionListMyDashboardConfig";
     private static final String PARAMETER_CONFIG_ID = "mydashboard.dashboardConfigId";
@@ -389,8 +391,7 @@ public class MyDashboardService
 
             if ( !listComponents.isEmpty( ) )
             {
-                AppLogService.error(
-                    "MyDashboard : dashboard(s) found without user configuration - will proceed to the creation of the configuration" );
+                LOGGER.debug( "MyDashboard: {} dashboard(s) without user configuration, it is created", listComponents.size( ) );
                 int nLastUsedOrder = ( !listUserConfig.isEmpty( ) )
                     ? ( listUserConfig.get( listUserConfig.size(  ) - 1 ).getOrder(  ) + 1 ) : 1;
                 String strConfigId = getUserConfigId( user );
